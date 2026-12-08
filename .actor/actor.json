@@ -1,0 +1,12 @@
+{
+  "actorSpecification": 1,
+  "name": "stacklens-mcp",
+  "title": "StackLens MCP - Tech Stack, AI Readiness, Email Domain & Security Headers",
+  "description": "Zero-browser, zero-proxy deterministic MCP server and REST API for tech-stack detection, AI-readiness auditing, email-domain verification, and security-header grading with SHA-256 stacklens_receipt_v1 receipts.",
+  "version": "1.0",
+  "usesStandbyMode": true,
+  "webServerMcpPath": "/mcp",
+  "input": "../apps/apify-actor/.actor/input_schema.json",
+  "output": "../apps/apify-actor/.actor/output_schema.json",
+  "dockerfile": "../apps/apify-actor/Dockerfile"
+}

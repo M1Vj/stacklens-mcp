@@ -1,0 +1,14 @@
+name = "stacklens-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+
+[vars]
+STACKLENS_PAYMENT_MODE = "hybrid"
+STACKLENS_X402_NETWORK = "eip155:8453"
+STACKLENS_X402_ASSET = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+STACKLENS_X402_ASSET_NAME = "USD Coin"
+
+# Configure secrets via `wrangler secret put`:
+# - STACKLENS_X402_PAY_TO
+# - STACKLENS_X402_FACILITATOR_URL
+# - STACKLENS_API_KEYS_SHA256

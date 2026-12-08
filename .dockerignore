@@ -1,0 +1,11 @@
+.git/
+.github/
+node_modules/
+dist/
+.wrangler/
+coverage/
+test/
+.env
+.env.*
+*.log
+.DS_Store

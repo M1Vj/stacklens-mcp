@@ -1,0 +1,22 @@
+{
+  "tech-stack-check": {
+    "eventTitle": "Tech Stack Detection",
+    "eventDescription": "Detect 94 web frameworks, CMSs, CDNs, analytics, payment providers, JS libraries, and hosting providers from HTTP headers, HTML, scripts, and cookie names.",
+    "eventPriceUsd": 0.003
+  },
+  "ai-readiness-check": {
+    "eventTitle": "AI Readiness Audit",
+    "eventDescription": "Audit /robots.txt AI crawler rules, /llms.txt, /llms-full.txt, /sitemap.xml, JSON-LD, OpenGraph, canonical, and heading structure with a 0-100 score.",
+    "eventPriceUsd": 0.005
+  },
+  "email-domain-check": {
+    "eventTitle": "Email Domain Verification",
+    "eventDescription": "Verify email syntax, 473-domain disposable blocklist, role-account status, and live DNS MX/SPF/DMARC records without SMTP port-25 probing.",
+    "eventPriceUsd": 0.002
+  },
+  "security-headers-check": {
+    "eventTitle": "Security Headers Audit",
+    "eventDescription": "Audit HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP, CORP, HTTPS redirects, and info leaks with A+ through F grading.",
+    "eventPriceUsd": 0.003
+  }
+}

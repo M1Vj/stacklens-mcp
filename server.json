@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.M1Vj/stacklens-mcp",
+  "title": "StackLens MCP",
+  "description": "Deterministic tech-stack, AI-readiness, email-domain, and security-header MCP server.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/M1Vj/stacklens-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/m1vj/stacklens-mcp:1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://stacklens-mcp.bjmabansag22.workers.dev/mcp"
+    }
+  ]
+}

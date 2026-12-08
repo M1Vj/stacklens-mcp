@@ -1,0 +1,1272 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "StackLens MCP API",
+    "version": "1.0.0",
+    "description": "Zero-browser, zero-proxy deterministic tech-stack detection, AI-readiness auditing, email-domain verification, and security-header grading API emitting SHA-256 stacklens_receipt_v1 receipts.",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://stacklens-mcp.bjmabansag22.workers.dev",
+      "description": "StackLens MCP Streamable HTTP & REST API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Audits",
+      "description": "Deterministic verification and intelligence endpoints"
+    },
+    {
+      "name": "MCP",
+      "description": "Model Context Protocol (2025-03-26) Streamable HTTP transport"
+    },
+    {
+      "name": "Discovery",
+      "description": "Health, OpenAPI, and MCP discovery endpoints"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Service health and pricing metadata",
+        "tags": [
+          "Discovery"
+        ],
+        "responses": {
+          "200": {
+            "description": "Service status payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenApiSpec",
+        "summary": "OpenAPI 3.0.2 specification document",
+        "tags": [
+          "Discovery"
+        ],
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.0.2 JSON specification.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/mcp.json": {
+      "get": {
+        "operationId": "getMcpDiscovery",
+        "summary": "MCP discovery manifest",
+        "tags": [
+          "Discovery"
+        ],
+        "responses": {
+          "200": {
+            "description": "MCP discovery metadata and tool schemas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "invokeMcpJsonRpc",
+        "summary": "Streamable HTTP MCP (2025-03-26) JSON-RPC 2.0 endpoint",
+        "tags": [
+          "MCP"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response object or batch response array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted notification (no response body)."
+          },
+          "400": {
+            "description": "Malformed JSON, invalid batch (>10 items), or batch paid call limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key / RapidAPI proxy secret.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (x402 v2 or Apify pay-per-event limit).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Target blocked by SSRF guard (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown route.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeded the 256 KiB payload limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/detect_tech_stack": {
+      "post": {
+        "operationId": "detect_tech_stack",
+        "summary": "Detect Tech Stack",
+        "description": "Deterministic zero-browser detector identifying 94 frameworks, CMSs, CDNs, analytics, payments, JS libraries, and hosting providers from HTTP headers, HTML, scripts, links, and cookie names (never cookie values). Supports live URLs and offline fixtures.",
+        "tags": [
+          "Audits"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "RapidApiProxySecret": []
+          },
+          {
+            "x402PaymentSignature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Public http/https URL to fetch with strict SSRF protection."
+                  },
+                  "fixture": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "url",
+                      "html"
+                    ],
+                    "description": "Offline fixture payload for zero-network deterministic detection.",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "status_code": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 599
+                      },
+                      "headers": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "oneOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "html": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "baseline_finding_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Optional array of finding IDs from a prior receipt to compute new/open/resolved diff."
+                  },
+                  "baseline_receipt": {
+                    "type": "object",
+                    "properties": {
+                      "findings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ]
+                        }
+                      }
+                    },
+                    "description": "Optional prior stacklens_receipt_v1 object for baseline diffing."
+                  },
+                  "timestamp_utc": {
+                    "type": "string",
+                    "description": "Optional ISO-8601 UTC timestamp override for reproducible receipts."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deterministic SHA-256 hashed stacklens_receipt_v1 audit receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StackLensReceiptV1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input payload (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key / RapidAPI proxy secret.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (x402 v2 or Apify pay-per-event limit).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Target blocked by SSRF guard (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown tool or route not found (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeded the 256 KiB payload limit (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream network, DNS, or HTTP 5xx operational fetch error (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout operational fetch error (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audit_ai_readiness": {
+      "post": {
+        "operationId": "audit_ai_readiness",
+        "summary": "Audit AI Readiness",
+        "description": "Deterministic AI-readiness auditor inspecting /robots.txt rules for 8 major AI bots (GPTBot, OAI-SearchBot, ClaudeBot, Claude-Web, PerplexityBot, Google-Extended, CCBot, Applebot-Extended), /llms.txt, /llms-full.txt, /sitemap.xml, JSON-LD, OpenGraph, canonical, and semantic headings, returning a 0-100 ai_readiness_score.",
+        "tags": [
+          "Audits"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "RapidApiProxySecret": []
+          },
+          {
+            "x402PaymentSignature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Public http/https page URL to audit alongside origin /robots.txt, /llms.txt, /llms-full.txt, and /sitemap.xml."
+                  },
+                  "fixture": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "url",
+                      "html"
+                    ],
+                    "description": "Offline fixture payload for zero-network AI-readiness auditing.",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "html": {
+                        "type": "string"
+                      },
+                      "status_code": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 599
+                      },
+                      "headers": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "robots_txt": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "robots_status": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 599
+                      },
+                      "llms_txt": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "llms_status": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 599
+                      },
+                      "llms_full_txt": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "llms_full_status": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 599
+                      },
+                      "sitemap_xml": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "sitemap_status": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 599
+                      }
+                    }
+                  },
+                  "baseline_finding_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Optional array of finding IDs from a prior receipt to compute new/open/resolved diff."
+                  },
+                  "baseline_receipt": {
+                    "type": "object",
+                    "properties": {
+                      "findings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ]
+                        }
+                      }
+                    },
+                    "description": "Optional prior stacklens_receipt_v1 object for baseline diffing."
+                  },
+                  "timestamp_utc": {
+                    "type": "string",
+                    "description": "Optional ISO-8601 UTC timestamp override for reproducible receipts."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deterministic SHA-256 hashed stacklens_receipt_v1 audit receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StackLensReceiptV1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input payload (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key / RapidAPI proxy secret.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (x402 v2 or Apify pay-per-event limit).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Target blocked by SSRF guard (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown tool or route not found (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeded the 256 KiB payload limit (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream network, DNS, or HTTP 5xx operational fetch error (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout operational fetch error (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/verify_email_domain": {
+      "post": {
+        "operationId": "verify_email_domain",
+        "summary": "Verify Email Domain",
+        "description": "Deterministic zero-SMTP email and domain verifier checking RFC syntax, 473 bundled disposable domains, role accounts, and live DNS MX/SPF/DMARC records (or offline DNS snapshots) with zero SMTP port-25 probing.",
+        "tags": [
+          "Audits"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "RapidApiProxySecret": []
+          },
+          {
+            "x402PaymentSignature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "description": "Email address to validate (e.g. founder@example.com)."
+                  },
+                  "domain": {
+                    "type": "string",
+                    "description": "Domain name to verify directly (e.g. example.com)."
+                  },
+                  "snapshot": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "Offline DNS snapshot for zero-network deterministic verification.",
+                    "properties": {
+                      "mx": {
+                        "type": "array",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "object",
+                              "required": [
+                                "exchange",
+                                "priority"
+                              ],
+                              "properties": {
+                                "exchange": {
+                                  "type": "string"
+                                },
+                                "priority": {
+                                  "type": "number",
+                                  "minimum": 0
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "txt": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "dmarc": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "doh_endpoint": {
+                    "type": "string",
+                    "description": "Optional DNS-over-HTTPS JSON endpoint override."
+                  },
+                  "baseline_finding_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Optional array of finding IDs from a prior receipt to compute new/open/resolved diff."
+                  },
+                  "baseline_receipt": {
+                    "type": "object",
+                    "properties": {
+                      "findings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ]
+                        }
+                      }
+                    },
+                    "description": "Optional prior stacklens_receipt_v1 object for baseline diffing."
+                  },
+                  "timestamp_utc": {
+                    "type": "string",
+                    "description": "Optional ISO-8601 UTC timestamp override for reproducible receipts."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deterministic SHA-256 hashed stacklens_receipt_v1 audit receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StackLensReceiptV1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input payload (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key / RapidAPI proxy secret.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (x402 v2 or Apify pay-per-event limit).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Target blocked by SSRF guard (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown tool or route not found (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeded the 256 KiB payload limit (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream network, DNS, or HTTP 5xx operational fetch error (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout operational fetch error (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audit_security_headers": {
+      "post": {
+        "operationId": "audit_security_headers",
+        "summary": "Audit Security Headers",
+        "description": "Deterministic HTTP security header auditor checking HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP, CORP, HTTPS redirect enforcement, and Server/X-Powered-By info leaks, emitting A+ through F grades, 0-100 score, and remediation headers.",
+        "tags": [
+          "Audits"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "RapidApiProxySecret": []
+          },
+          {
+            "x402PaymentSignature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Public http/https URL to fetch and audit."
+                  },
+                  "check_https_redirect": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "When auditing an https:// URL, optionally probe http:// on port 80 to verify redirect enforcement."
+                  },
+                  "fixture": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "url",
+                      "headers"
+                    ],
+                    "description": "Offline fixture payload for zero-network security-header auditing.",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "status_code": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 599
+                      },
+                      "headers": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "oneOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "https_redirect_enforced": {
+                        "type": "boolean"
+                      },
+                      "http_redirect_status": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 599
+                      },
+                      "http_redirect_location": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "baseline_finding_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Optional array of finding IDs from a prior receipt to compute new/open/resolved diff."
+                  },
+                  "baseline_receipt": {
+                    "type": "object",
+                    "properties": {
+                      "findings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ]
+                        }
+                      }
+                    },
+                    "description": "Optional prior stacklens_receipt_v1 object for baseline diffing."
+                  },
+                  "timestamp_utc": {
+                    "type": "string",
+                    "description": "Optional ISO-8601 UTC timestamp override for reproducible receipts."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deterministic SHA-256 hashed stacklens_receipt_v1 audit receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StackLensReceiptV1"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input payload (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key / RapidAPI proxy secret.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (x402 v2 or Apify pay-per-event limit).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Target blocked by SSRF guard (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown tool or route not found (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeded the 256 KiB payload limit (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream network, DNS, or HTTP 5xx operational fetch error (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream timeout operational fetch error (zero billing).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Bearer API key validated against SHA-256 key digests."
+      },
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "API key header compatible with direct REST clients."
+      },
+      "RapidApiProxySecret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-RapidAPI-Proxy-Secret",
+        "description": "RapidAPI gateway proxy secret validated against SHA-256 key digests."
+      },
+      "x402PaymentSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "PAYMENT-SIGNATURE",
+        "description": "Base64-encoded x402 v2 payment authorization payload."
+      }
+    },
+    "schemas": {
+      "Finding": {
+        "type": "object",
+        "required": [
+          "id",
+          "severity",
+          "locator",
+          "message",
+          "remediation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "locator": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "remediation": {
+            "type": "string"
+          }
+        }
+      },
+      "NotTestedItem": {
+        "type": "object",
+        "required": [
+          "item",
+          "reason"
+        ],
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "BaselineDiff": {
+        "type": "object",
+        "required": [
+          "new",
+          "open",
+          "resolved"
+        ],
+        "properties": {
+          "new": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "open": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resolved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "StackLensReceiptV1": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "tool",
+          "timestamp_utc",
+          "target_hash",
+          "status",
+          "summary",
+          "data",
+          "findings",
+          "diff_vs_baseline",
+          "not_tested",
+          "receipt_sha256"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "enum": [
+              "stacklens_receipt_v1"
+            ]
+          },
+          "tool": {
+            "type": "string",
+            "enum": [
+              "detect_tech_stack",
+              "audit_ai_readiness",
+              "verify_email_domain",
+              "audit_security_headers"
+            ]
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "target_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "partial"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          },
+          "diff_vs_baseline": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BaselineDiff"
+              }
+            ],
+            "nullable": true
+          },
+          "not_tested": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotTestedItem"
+            }
+          },
+          "receipt_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

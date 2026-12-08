@@ -1,0 +1,48 @@
+{
+  "title": "StackLens MCP Input",
+  "description": "Run a single deterministic StackLens audit (or connect via Apify Standby Mode to POST /mcp, POST /v1/:tool, or GET /openapi.json).",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "tool": {
+      "title": "Audit Tool",
+      "type": "string",
+      "description": "Which StackLens deterministic audit tool to execute in single-run mode.",
+      "enum": [
+        "detect_tech_stack",
+        "audit_ai_readiness",
+        "verify_email_domain",
+        "audit_security_headers"
+      ],
+      "prefill": "detect_tech_stack",
+      "default": "detect_tech_stack"
+    },
+    "arguments": {
+      "title": "Tool Arguments",
+      "type": "object",
+      "description": "JSON argument payload matching the selected tool's schema.",
+      "editor": "json",
+      "prefill": {
+        "fixture": {
+          "url": "https://example.com",
+          "headers": {
+            "x-powered-by": "Next.js",
+            "cf-ray": "8a1b2c3d-SJC"
+          },
+          "html": "<!doctype html><html lang=\"en\"><head><title>Example</title></head><body><div id=\"__next\"></div></body></html>"
+        }
+      },
+      "default": {
+        "fixture": {
+          "url": "https://example.com",
+          "headers": {
+            "x-powered-by": "Next.js",
+            "cf-ray": "8a1b2c3d-SJC"
+          },
+          "html": "<!doctype html><html lang=\"en\"><head><title>Example</title></head><body><div id=\"__next\"></div></body></html>"
+        }
+      }
+    }
+  },
+  "required": ["tool", "arguments"]
+}
