@@ -1,5 +1,7 @@
 # StackLens MCP
 
+**[Prepare a request to review a draft page’s metadata](https://m1vj.github.io/agentic-proof-web/tools/#stacklens)** in the free input builder. Copy the JSON into [StackLens on Apify](https://apify.com/m1vj/stacklens-mcp) to run it for $0.005 per AI readiness check. Confirm current pricing before starting.
+
 Deterministic, zero-browser, zero-proxy MCP server, OpenAPI 3.0.2 REST API, Cloudflare Worker, Apify Standby Pay-Per-Event Actor, and CLI for web tech-stack detection, AI-readiness auditing, email-domain verification, and HTTP security-header grading.
 
 Every run returns a canonical SHA-256 hashed `stacklens_receipt_v1` JSON receipt with structured audit data, sorted findings, optional baseline diffs (`new`, `open`, `resolved`), and explicit `not_tested[]` boundaries. `packages/core` uses Web-standard `fetch` and `crypto.subtle` only, running identically on Cloudflare Workers, Bun, Node 20+, and Docker.
