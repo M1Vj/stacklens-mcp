@@ -423,6 +423,7 @@ describe("Apify Standby & Single-Run Pay-Per-Event Actor", () => {
     expect(rootActor["webServerMcpPath"]).toBe("/mcp");
     expect(appActor["webServerMcpPath"]).toBe("/mcp");
     expect(appActor["dockerContextDir"]).toBe("../../..");
-    expect(appActor["readme"]).toBe("../../../README.md");
+    expect(appActor["readme"]).toBe("./README.md");
+    expect(rootActor["readme"]).toBe("../apps/apify-actor/.actor/README.md");
   });
 });
